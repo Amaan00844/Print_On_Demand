@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Sparkles, Truck, Shield } from 'lucide-react';
@@ -27,20 +27,38 @@ export default function HomePage() {
     fetchHomeData();
   }, []);
 
+  const { scrollYProgress: pageProgress } = useScroll();
+  const smoothProgress = useSpring(pageProgress, { stiffness: 140, damping: 24, restDelta: 0.001 });
+
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
   });
   
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '50%']);
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '45%']);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
+  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '28%']);
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
+
+  const ctaRef = useRef(null);
+  const { scrollYProgress: ctaProgress } = useScroll({
+    target: ctaRef,
+    offset: ["start end", "end start"]
+  });
+  const ctaBgY = useTransform(ctaProgress, [0, 1], ['-14%', '14%']);
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Framer Motion Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX: smoothProgress, transformOrigin: '0%' }}
+        className="fixed top-0 left-0 right-0 h-[3px] bg-black z-50 pointer-events-none"
+      />
+
       {/* Hero Section - Full Width Image */}
       <section ref={heroRef} className="relative h-screen overflow-hidden">
-        <motion.div style={{ y }} className="absolute inset-0">
+        <motion.div style={{ y, scale: heroScale }} className="absolute inset-0">
           <Image
             src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=2000&auto=format&fit=crop"
             alt="Hero"
@@ -52,7 +70,7 @@ export default function HomePage() {
         </motion.div>
         
         <motion.div 
-          style={{ opacity }}
+          style={{ opacity, y: textY }}
           className="relative h-full flex items-center justify-center text-center px-6"
         >
           <div className="max-w-5xl">
@@ -184,10 +202,11 @@ export default function HomePage() {
                 return (
                   <motion.div
                     key={productId}
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 36 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ delay: index * 0.1, type: 'spring', stiffness: 120, damping: 18 }}
+                    whileHover={{ y: -8 }}
                     className="group"
                   >
                     <Link href={`/products/${productId}`}>
@@ -242,10 +261,11 @@ export default function HomePage() {
             ].map((feature, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 36 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.2 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: index * 0.15, type: 'spring', stiffness: 120, damping: 18 }}
+                whileHover={{ y: -6, scale: 1.02 }}
                 className="text-center"
               >
                 <feature.icon className="w-12 h-12 mx-auto mb-6" />
@@ -258,13 +278,15 @@ export default function HomePage() {
       </section>
 
       {/* CTA - Full Width Image */}
-      <section className="relative h-[70vh] overflow-hidden">
-        <Image
-          src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=2000&auto=format&fit=crop"
-          alt="CTA"
-          fill
-          className="object-cover"
-        />
+      <section ref={ctaRef} className="relative h-[70vh] overflow-hidden">
+        <motion.div style={{ y: ctaBgY }} className="absolute inset-0 scale-110">
+          <Image
+            src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=2000&auto=format&fit=crop"
+            alt="CTA"
+            fill
+            className="object-cover"
+          />
+        </motion.div>
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative h-full flex items-center justify-center text-center px-6">
           <motion.div
