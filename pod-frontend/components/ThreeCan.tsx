@@ -6,7 +6,7 @@ import { OrbitControls, PerspectiveCamera, MeshDistortMaterial, Float, MeshWobbl
 import * as THREE from 'three';
 
 function CanModel() {
-  const meshRef = useRef<THREE.Mesh>(null);
+  const meshRef = useRef<THREE.Group>(null);
 
   useFrame((state) => {
     if (meshRef.current) {
